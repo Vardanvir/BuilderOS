@@ -9,110 +9,60 @@ const config = require('./config');
 const errorHandler = require('./middleware/errorHandler');
 const AppError = require('./utils/AppError');
 
-// Routes
+// ── Route imports ──────────────────────────────────────────────────────────
 const healthRoutes = require('./routes/health.routes');
-const authRoutes = require('./routes/auth.routes');
-const goalRoutes = require('./routes/goal.routes');
-const taskRoutes = require('./routes/task.routes');
+const authRoutes  = require('./routes/auth.routes');
+const goalRoutes  = require('./routes/goal.routes');
+const taskRoutes  = require('./routes/task.routes');
 const habitRoutes = require('./routes/habit.routes');
 const decisionRoutes = require('./routes/decision.routes');
 const analyticsRoutes = require('./routes/analytics.routes');
-const activityRoutes = require('./routes/activity.routes');
-const userRoutes = require('./routes/user.routes');
+const activityRoutes  = require('./routes/activity.routes');
+const userRoutes      = require('./routes/user.routes');
 
 const app = express();
 
-/*
-|--------------------------------------------------------------------------
-| FIX FOR RENDER + EXPRESS-RATE-LIMIT
-|--------------------------------------------------------------------------
-*/
-app.set('trust proxy', 1);
-
-/*
-|--------------------------------------------------------------------------
-| Security
-|--------------------------------------------------------------------------
-*/
+// ── Security ───────────────────────────────────────────────────────────────
 app.use(helmet());
 app.use(cors(corsOptions));
 
-/*
-|--------------------------------------------------------------------------
-| Rate Limiting
-|--------------------------------------------------------------------------
-*/
+// ── Rate limiting ──────────────────────────────────────────────────────────
 const globalLimiter = rateLimit({
   windowMs: config.rateLimit.windowMs,
   max: config.rateLimit.maxFree,
   standardHeaders: true,
   legacyHeaders: false,
-  message: {
-    status: 'fail',
-    message: 'Too many requests. Slow down.',
-  },
+  message: { status: 'fail', message: 'Too many requests. Slow down.' },
 });
-
 app.use('/api', globalLimiter);
 
-/*
-|--------------------------------------------------------------------------
-| Body Parsing
-|--------------------------------------------------------------------------
-*/
+// ── Body parsing ───────────────────────────────────────────────────────────
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: true, limit: '10kb' }));
 app.use(cookieParser());
 
-/*
-|--------------------------------------------------------------------------
-| Logging
-|--------------------------------------------------------------------------
-*/
+// ── Logging ────────────────────────────────────────────────────────────────
 if (config.env !== 'test') {
-  app.use(
-    morgan(
-      config.env === 'development'
-        ? 'dev'
-        : 'combined'
-    )
-  );
+  app.use(morgan(config.env === 'development' ? 'dev' : 'combined'));
 }
 
-/*
-|--------------------------------------------------------------------------
-| Routes
-|--------------------------------------------------------------------------
-*/
-app.use('/api', healthRoutes);
-app.use('/api/auth', authRoutes);
+// ── Routes ─────────────────────────────────────────────────────────────────
+app.use('/api',      healthRoutes);
+app.use('/api/auth',  authRoutes);
 app.use('/api/goals', goalRoutes);
-app.use('/api/tasks', taskRoutes);
-app.use('/api/habits', habitRoutes);
-app.use('/api/decisions', decisionRoutes);
-app.use('/api/analytics', analyticsRoutes);
-app.use('/api/activity', activityRoutes);
-app.use('/api/user', userRoutes);
+app.use('/api/tasks',  taskRoutes);
+app.use('/api/habits',    habitRoutes);
+app.use('/api/decisions',  decisionRoutes);
+app.use('/api/analytics',  analyticsRoutes);
+app.use('/api/activity',   activityRoutes);
+app.use('/api/user',       userRoutes);
 
-/*
-|--------------------------------------------------------------------------
-| 404 Handler
-|--------------------------------------------------------------------------
-*/
+// ── 404 handler ───────────────────────────────────────────────────────────
 app.all('*', (req, res, next) => {
-  next(
-    new AppError(
-      `Route ${req.originalUrl} not found`,
-      404
-    )
-  );
+  next(new AppError(`Route ${req.originalUrl} not found`, 404));
 });
 
-/*
-|--------------------------------------------------------------------------
-| Global Error Handler
-|--------------------------------------------------------------------------
-*/
+// ── Global error handler ───────────────────────────────────────────────────
 app.use(errorHandler);
 
 module.exports = app;

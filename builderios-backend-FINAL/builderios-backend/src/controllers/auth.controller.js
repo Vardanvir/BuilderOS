@@ -110,4 +110,73 @@ const setRefreshCookie = (res, token) => {
   res.cookie('refreshToken', token, cookieOptions());
 };
 
+// ── POST /api/auth/forgot-password ────────────────────────────────────────
+const forgotPassword = async (req, res, next) => {
+  try {
+    const { email } = req.body;
+    const user = await User.findOne({ email: email.toLowerCase() });
+
+    // Always return success even if email not found (security best practice)
+    if (!user) {
+      return res.json({ status: 'success', message: 'If this email exists, a reset link has been sent.' });
+    }
+
+    // Generate reset token
+    const resetToken = require('crypto').randomBytes(32).toString('hex');
+    const resetExpires = new Date(Date.now() + 3600000); // 1 hour
+
+    // Save token to user
+    user.resetPasswordToken = resetToken;
+    user.resetPasswordExpires = resetExpires;
+    await user.save();
+
+    // Send email
+    const { Resend } = require('resend');
+    const resend = new Resend(process.env.RESEND_API_KEY);
+
+    const resetUrl = `${process.env.CLIENT_URL}/reset-password?token=${resetToken}`;
+
+    await resend.emails.send({
+      from: 'BuilderOS <onboarding@resend.dev>',
+      to: user.email,
+      subject: 'Reset your BuilderOS password',
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto;">
+          <h2 style="color: #00cfff;">Reset your password</h2>
+          <p>Hi ${user.name},</p>
+          <p>You requested to reset your BuilderOS password. Click the button below:</p>
+          <a href="${resetUrl}" style="display: inline-block; background: #00cfff; color: #000; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold; margin: 16px 0;">
+            Reset Password
+          </a>
+          <p style="color: #888; font-size: 12px;">This link expires in 1 hour. If you didn't request this, ignore this email.</p>
+        </div>
+      `,
+    });
+
+    res.json({ status: 'success', message: 'If this email exists, a reset link has been sent.' });
+  } catch (err) { next(err); }
+};
+
+// ── POST /api/auth/reset-password ─────────────────────────────────────────
+const resetPassword = async (req, res, next) => {
+  try {
+    const { token, password } = req.body;
+    const bcrypt = require('bcryptjs');
+
+    const user = await User.findOne({
+      resetPasswordToken: token,
+      resetPasswordExpires: { $gt: new Date() },
+    });
+
+    if (!user) return next(new AppError('Invalid or expired reset token', 400));
+
+    user.passwordHash = await bcrypt.hash(password, 12);
+    user.resetPasswordToken = undefined;
+    user.resetPasswordExpires = undefined;
+    await user.save();
+
+    res.json({ status: 'success', message: 'Password reset successful. You can now log in.' });
+  } catch (err) { next(err); }
+};
+
 module.exports = { signup, login, refresh, logout, getMe };

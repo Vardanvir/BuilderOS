@@ -41,7 +41,7 @@ const Nav = () => (
       <div className="flex gap-2 items-center">
         <Link to="/login" className="px-3 py-1.5 rounded text-sm text-slate-400 hover:text-slate-100 transition-colors hidden sm:block">Log in</Link>
         <Link to="/signup" className="px-4 py-1.5 rounded-lg text-sm font-bold text-black transition-all hover:brightness-110"
-          style={{ background: C.cyan }}>Sign up →</Link>
+          style={{ background: C.cyan }}>Start Free →</Link>
       </div>
     </div>
   </nav>
@@ -66,7 +66,7 @@ const Hero = () => (
       <div className="flex flex-col sm:flex-row gap-3 justify-center mb-4">
         <Link to="/signup" className="px-8 py-4 rounded-xl text-base font-bold text-black transition-all hover:scale-[1.03] hover:brightness-105"
           style={{ background: `linear-gradient(135deg, ${C.cyan}, ${C.purple}33)`, boxShadow: `0 0 30px ${C.cyan}30` }}>
-          Sign up — 2 min setup →
+          Start Free — 2 min setup →
         </Link>
         <Link to="/login" className="px-8 py-4 rounded-xl text-base font-semibold text-slate-300 border border-[#252540] hover:border-[#3a3a5c] transition-colors">
           See Live Demo
@@ -338,7 +338,7 @@ const Pricing = () => {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           {[
-            { name:'Free', price:0, color:'#6e6e9a', features:['3 Goals','10 Tasks','5 Habits','Basic Analytics','Community'], cta:'Sign up', popular:false },
+            { name:'Free', price:0, color:'#6e6e9a', features:['3 Goals','10 Tasks','5 Habits','Basic Analytics','Community'], cta:'Start Free', popular:false },
             { name:'Pro', price: annual?9:15, color: C.cyan, popular:true, features:['Unlimited Everything','AI Decision Engine ⟁','Activity Tracker','Advanced Analytics','Priority Support'], cta:'Start Pro Trial' },
           ].map(p=>(
             <div key={p.name} className="p-6 rounded-xl border transition-all hover:-translate-y-1 duration-200"
